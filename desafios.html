@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desafios - Educode</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ESTILOS ESPECÍFICOS PARA DESAFIOS */
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background-color: #e0e0e0;
+      border-radius: 5px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background-color: #74cfcc;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .alternativas {
+      margin: 20px 0;
+    }
+
+    .alternativa {
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin: 10px 0;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .alternativa:hover {
+      background-color: #e6f7f7;
+      border-color: #74cfcc;
+    }
+
+    .alternativa.selected {
+      background-color: #d1f0ef;
+      border-color: #74cfcc;
+    }
+
+    .alternativa.correct {
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+    }
+
+    .alternativa.incorrect {
+      background-color: #f8d7da;
+      border-color: #f5c6cb;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback.correct {
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+
+    .feedback.incorrect {
+      background-color: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .stats span {
+      color: #74cfcc;
+    }
+
+    #codigoUsuario {
+      width: 100%;
+      height: 200px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: monospace;
+      resize: vertical;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" onclick="window.location.href='index.html'">
+      <div class="logo-circle">
+        <img src="https://uploads.onecompiler.io/42qguq6z9/442awnxs6/Logoeducode.png" alt="Educode Logo" class="logo-image">
+      </div>
+      <span>Educode</span>
+    </div>
+    <nav>
+      <button onclick="window.location.href='index.html'">Início</button>
+      <button onclick="window.location.href='ranking.html'">Ranking</button>
+      <button onclick="window.location.href='cadastro.html'">Cadastro</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Desafios Educativos - <span id="faseAtual">Iniciante</span></h2>
+    
+    <div class="stats">
+      <div>Pontuação: <span id="pontuacao">0</span></div>
+      <div>Nível: <span id="nivel">1</span></div>
+      <div>Pergunta: <span id="numeroDesafio">1</span>/<span id="totalDesafios">15</span></div>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progresso"></div>
+    </div>
+    
+    <h3 id="tema"></h3>
+    <p id="explicacao"></p>
+    <p id="pergunta"></p>
+
+    <div class="alternativas" id="alternativas"></div>
+
+    <div id="areaCodigo" style="display: none;">
+      <textarea id="codigoUsuario" placeholder="Digite seu código aqui..."></textarea>
+      <button id="botaoTestar">Testar Código</button>
+      <div id="preview" style="margin-top: 20px; border: 1px solid #ddd; padding: 15px; border-radius: 8px; min-height: 200px;"></div>
+    </div>
+
+    <button id="botaoEnviar">Enviar Resposta</button>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <script>
+    // SISTEMA DE DESAFIOS SIMPLIFICADO E FUNCIONAL
+    const desafios = [
+      {
+        tema: "Análise de Requisitos",
+        explicacao: "A análise de requisitos busca entender o que o cliente/usuário precisa do sistema antes de desenvolvê-lo.",
+        pergunta: "Qual o principal objetivo da análise de requisitos?",
+        alternativas: [
+          "A) Criar o design visual do sistema",
+          "B) Entender necessidades e definir o que será desenvolvido", 
+          "C) Testar o software após pronto"
+        ],
+        respostaCorreta: 1,
+        porque: "A análise de requisitos tem como finalidade identificar e documentar as necessidades dos stakeholders."
+      },
+      {
+        tema: "HTML Básico",
+        explicacao: "HTML é a linguagem de marcação usada para estruturar páginas web.",
+        pergunta: "Qual tag HTML é usada para criar um parágrafo?",
+        alternativas: [
+          "A) <p>",
+          "B) <div>",
+          "C) <span>"
+        ],
+        respostaCorreta: 0,
+        porque: "A tag <p> é específica para parágrafos em HTML."
+      }
+    ];
+
+    let desafioAtual = 0;
+    let pontuacao = 0;
+
+    // Elementos DOM
+    const elementos = {
+      faseAtual: document.getElementById('faseAtual'),
+      numeroDesafio: document.getElementById('numeroDesafio'),
+      totalDesafios: document.getElementById('totalDesafios'),
+      tema: document.getElementById('tema'),
+      explicacao: document.getElementById('explicacao'),
+      pergunta: document.getElementById('pergunta'),
+      alternativas: document.getElementById('alternativas'),
+      pontuacao: document.getElementById('pontuacao'),
+      progresso: document.getElementById('progresso'),
+      botaoEnviar: document.getElementById('botaoEnviar'),
+      feedback: document.getElementById('feedback')
+    };
+
+    // Inicializar desafios
+    function inicializar() {
+      elementos.totalDesafios.textContent = desafios.length;
+      carregarDesafio();
+    }
+
+    // Carregar desafio atual
+    function carregarDesafio() {
+      if (desafioAtual >= desafios.length) {
+        finalizarDesafios();
+        return;
+      }
+
+      const desafio = desafios[desafioAtual];
+      
+      elementos.tema.textContent = `Tema: ${desafio.tema}`;
+      elementos.explicacao.textContent = desafio.explicacao;
+      elementos.pergunta.textContent = desafio.pergunta;
+      elementos.numeroDesafio.textContent = desafioAtual + 1;
+      elementos.progresso.style.width = `${((desafioAtual + 1) / desafios.length) * 100}%`;
+
+      // Limpar e carregar alternativas
+      elementos.alternativas.innerHTML = '';
+      desafio.alternativas.forEach((alternativa, index) => {
+        const div = document.createElement('div');
+        div.className = 'alternativa';
+        div.textContent = alternativa;
+        div.onclick = () => selecionarAlternativa(div, index);
+        elementos.alternativas.appendChild(div);
+      });
+
+      // Resetar feedback
+      elementos.feedback.style.display = 'none';
+      elementos.feedback.className = 'feedback';
+      elementos.botaoEnviar.disabled = false;
+    }
+
+    // Selecionar alternativa
+    function selecionarAlternativa(elemento, indice) {
+      // Remover seleção anterior
+      document.querySelectorAll('.alternativa').forEach(alt => {
+        alt.classList.remove('selected');
+      });
+      
+      // Selecionar nova
+      elemento.classList.add('selected');
+      elemento.dataset.indiceSelecionado = indice;
+    }
+
+    // Verificar resposta
+    elementos.botaoEnviar.onclick = function() {
+      const alternativaSelecionada = document.querySelector('.alternativa.selected');
+      
+      if (!alternativaSelecionada) {
+        alert('Por favor, selecione uma alternativa.');
+        return;
+      }
+
+      const indiceSelecionado = parseInt(alternativaSelecionada.dataset.indiceSelecionado);
+      const desafio = desafios[desafioAtual];
+      const correto = indiceSelecionado === desafio.respostaCorreta;
+
+      // Mostrar resultado
+      elementos.feedback.style.display = 'block';
+      
+      if (correto) {
+        elementos.feedback.textContent = `✅ Correto! ${desafio.porque}`;
+        elementos.feedback.className = 'feedback correct';
+        pontuacao += 10;
+        elementos.pontuacao.textContent = pontuacao;
+        
+        // Avançar para próximo desafio após 2 segundos
+        setTimeout(() => {
+          desafioAtual++;
+          carregarDesafio();
+        }, 2000);
+      } else {
+        elementos.feedback.textContent = `❌ Incorreto. ${desafio.porque}`;
+        elementos.feedback.className = 'feedback incorrect';
+      }
+
+      elementos.botaoEnviar.disabled = true;
+    };
+
+    // Finalizar todos os desafios
+    function finalizarDesafios() {
+      elementos.alternativas.innerHTML = '';
+      elementos.feedback.style.display = 'block';
+      elementos.feedback.className = 'feedback correct';
+      elementos.feedback.innerHTML = `
+        <h3>🎉 Parabéns!</h3>
+        <p>Você completou todos os desafios!</p>
+        <p>Pontuação final: ${pontuacao} pontos</p>
+        <button onclick="window.location.href='index.html'">Voltar ao Início</button>
+      `;
+    }
+
+    // Iniciar o sistema
+    inicializar();
+  </script>
+</body>
+</html>

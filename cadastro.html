@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Educode</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .mensagem {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: none;
+        }
+        .sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">
+            <div class="logo-circle">
+                <img src="https://uploads.onecompiler.io/42qguq6z9/442awnxs6/Logoeducode.png" alt="Educode Logo" class="logo-image">
+            </div>
+            <span>Educode</span>
+        </div>
+        <nav>
+            <button onclick="window.location.href='index.html'">Início</button>
+            <button onclick="window.location.href='desafios.html'">Desafios</button>
+            <button onclick="window.location.href='ranking.html'">Ranking</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>📝 Cadastro</h2>
+        
+        <div id="mensagem" class="mensagem"></div>
+        
+        <form id="formCadastro">
+            <div class="form-group">
+                <label for="nome">Nome completo:</label>
+                <input type="text" id="nome" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="senha">Senha:</label>
+                <input type="password" id="senha" required minlength="6">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmarSenha">Confirmar senha:</label>
+                <input type="password" id="confirmarSenha" required>
+            </div>
+            
+            <button type="submit">Cadastrar</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <p>Já tem uma conta? <a href="javascript:void(0)" onclick="fazerLogin()">Fazer login</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('formCadastro').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+            const confirmarSenha = document.getElementById('confirmarSenha').value;
+            const mensagem = document.getElementById('mensagem');
+            
+            // Validações
+            if (senha !== confirmarSenha) {
+                mostrarMensagem('As senhas não coincidem!', 'erro');
+                return;
+            }
+            
+            if (senha.length < 6) {
+                mostrarMensagem('A senha deve ter pelo menos 6 caracteres!', 'erro');
+                return;
+            }
+            
+            // Salvar usuário
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            
+            // Verificar se email já existe
+            if (usuarios.find(u => u.email === email)) {
+                mostrarMensagem('Este e-mail já está cadastrado!', 'erro');
+                return;
+            }
+            
+            // Adicionar novo usuário
+            const novoUsuario = {
+                id: Date.now(),
+                nome: nome,
+                email: email,
+                senha: senha, // Em produção, isso deveria ser criptografado
+                pontos: 0,
+                dataCadastro: new Date().toISOString()
+            };
+            
+            usuarios.push(novoUsuario);
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            
+            // Fazer login automático
+            localStorage.setItem('usuarioLogado', JSON.stringify({
+                id: novoUsuario.id,
+                nome: novoUsuario.nome,
+                email: novoUsuario.email
+            }));
+            
+            mostrarMensagem('Cadastro realizado com sucesso! Redirecionando...', 'sucesso');
+            
+            // Redirecionar após 2 segundos
+            setTimeout(() => {
+                window.location.href = 'desafios.html';
+            }, 2000);
+        });
+        
+        function mostrarMensagem(texto, tipo) {
+            const mensagem = document.getElementById('mensagem');
+            mensagem.textContent = texto;
+            mensagem.className = `mensagem ${tipo}`;
+            mensagem.style.display = 'block';
+        }
+        
+        function fazerLogin() {
+            // Simular login - em uma versão completa, teria uma tela de login separada
+            const email = prompt('Digite seu e-mail:');
+            if (!email) return;
+            
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const usuario = usuarios.find(u => u.email === email);
+            
+            if (usuario) {
+                localStorage.setItem('usuarioLogado', JSON.stringify({
+                    id: usuario.id,
+                    nome: usuario.nome,
+                    email: usuario.email
+                }));
+                window.location.href = 'desafios.html';
+            } else {
+                alert('Usuário não encontrado!');
+            }
+        }
+        
+        // Verificar se já está logado
+        window.addEventListener('load', function() {
+            const usuarioLogado = localStorage.getItem('usuarioLogado');
+            if (usuarioLogado) {
+                document.querySelector('h2').textContent += ' (Já logado)';
+            }
+        });
+    </script>
+</body>
+</html>
